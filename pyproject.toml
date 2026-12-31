@@ -1,0 +1,23 @@
+[project]
+name = "backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.169.1",
+    "google-genai>=3.12.0",
+    "langchain-google-genai>=4.6.1",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.11",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.4",
+    "pydentic>=0.0.1.dev3",
+    "pyjwt>=2.15.1",
+    "sqlalchemy>=2.1.10",
+]
+
+[dependency-groups]
+dev = [
+    "kagglehub>=1.0.4",
+    "pandas>=3.1.2",
+]
