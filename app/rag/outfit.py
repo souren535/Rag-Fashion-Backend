@@ -1,6 +1,5 @@
 from psycopg.rows import dict_row
 from app.core.config import settings
-from httpcore import request
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -10,6 +9,7 @@ from pydantic import BaseModel
 from app.core.database import engine
 from app.rag.llm import llm
 from app.rag.retriever import retrieve
+from app.rag.style import STYLE
 from psycopg_pool import ConnectionPool
 class Plan(BaseModel):
   budget: float
@@ -40,7 +40,8 @@ def search(s: State):
     fits = [r for r in rows if float(r['price']) <= s['left']]
     best = fits[0] if fits else None
     return {
-      'found': best and {'id': best['id'], "name": best['name'], "price": float(best['price'])}
+      'found': best and {'id': best['id'], "name": best['name'], "price": float(best['price']),
+                         "category": best['category'], "image_url": best['image_url']}
     }
 def add(s: State):
   return {"picks": s["picks"] + [s["found"]], "left": s['left'] - s["found"]["price"]}
@@ -61,7 +62,7 @@ def explain(s: State):
   if not s["picks"]:
     return {"answer": "No items found within budget."}
   return {"answer": llm.invoke(
-    f"Present this outfit briefly, using only this data: {s['picks']}"
+    f"Present this outfit briefly, using only this data: {s['picks']}\n{STYLE}"
   ).text}
 
 graph = StateGraph(State)
