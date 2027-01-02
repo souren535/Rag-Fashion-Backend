@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from app.api.auth import current_user_id
 from app.rag.agent import build_agent, run
+from app.rag.guard import small_talk
 from app.rag.llm import llm
 from app.rag.outfit import outfit
 
@@ -32,7 +33,7 @@ def build_outfit(x):
 branch = RunnableBranch(
    (lambda x: x["kind"] == "outfit", RunnableLambda(build_outfit)),
    (lambda x: x["kind"] == "shopping", RunnableLambda(shopping)),
-   RunnableLambda(lambda x: {"answer": "Hi! Ask me about clothes, prices or stock.",
+   RunnableLambda(lambda x: {"answer": small_talk(x["message"]) or "Hello! What are you shopping for today?",
                              "products": []}),
 )
 
