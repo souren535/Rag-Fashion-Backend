@@ -72,10 +72,6 @@ def retrieve(db: Connection, question: str, user_genter: str | None):
     "gender": f.gender or user_genter,
     "v": ready['vector'],
   }
-  rows = db.execute(SEARCH, params).mappings().all()
-  # Nothing in budget: show the same kind of product above it, never something unrelated
-  if not rows and f.categories and f.max_price:
-    rows = db.execute(SEARCH, {**params, "price": None}).mappings().all()
-    rows = sorted(rows, key=lambda r: r["price"])
-  return rows
+  # The budget is strict: no match means an empty list, never a costlier product
+  return db.execute(SEARCH, params).mappings().all()
 
